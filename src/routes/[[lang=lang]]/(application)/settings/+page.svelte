@@ -12,7 +12,7 @@
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { PUBLIC_BOKUTACHI_API } from '$env/static/public';
-	import { syncScores } from './tachi.remote';
+	import { setPmsController, syncScores } from './tachi.remote';
 
 	let disconnected = $state(false);
 	let tachiId = $derived(disconnected ? undefined : (page.data.tachiId ?? undefined));
@@ -78,6 +78,8 @@
 		{#if $session.data}
 			<ProfilePicture />
 			<BokutachiIntegration syncForm={syncScores} user={user} id={tachiId}
+			                      pmsController={page.data.pmsController ?? false}
+			                      onPmsChange={setPmsController}
 			                      manageHref={manageHref} onConnect={startConnect}
 			                      onDisconnect={disconnect} />
 			<ChangePassword />

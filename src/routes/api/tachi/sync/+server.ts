@@ -38,7 +38,8 @@ export const POST: RequestHandler = async (event) => {
     }
 
     try {
-      await uploadScoresToTachi(rows, tachi.token);
+      const accepted = await uploadScoresToTachi(rows, tachi.token, tachi.pmsController);
+      if (!accepted) return json({ error: 'One or more Bokutachi uploads failed', processed }, { status: 502 });
       uploaded = rows.length;
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);

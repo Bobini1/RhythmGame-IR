@@ -1,4 +1,4 @@
-import { query } from '$app/server';
+import { getRequestEvent, query } from '$app/server';
 import { z } from 'zod';
 import { md5Schema, sha256Schema } from '$lib/server/scores/validation';
 import { PUBLIC_BOKUTACHI_API } from '$env/static/public';
@@ -6,13 +6,24 @@ import { PUBLIC_BOKUTACHI_API } from '$env/static/public';
 export const resolveTachiUrl = query(
 	z.object({ keymode: z.int(), md5: md5Schema }),
 	async ({ keymode, md5 }) => {
-		const tachiGame =
-			keymode === 5 || keymode === 7
-				? 'bms-7k'
-				: keymode === 10 || keymode === 14
-					? 'bms-14k'
-					: null;
-		if (!tachiGame) return null;
+		let tachiGame: string;
+		switch (keymode) {
+			case 5:
+			case 7:
+				tachiGame = 'bms-7k';
+				break;
+			case 9:
+				tachiGame = getRequestEvent().locals.tachi?.pmsController
+					? 'pms-controller'
+					: 'pms-keyboard';
+				break;
+			case 10:
+			case 14:
+				tachiGame = 'bms-14k';
+				break;
+			default:
+				return null;
+		}
 
 		const resp = await fetch(`${PUBLIC_BOKUTACHI_API}/games/${tachiGame}/charts/resolve`, {
 			method: 'POST',

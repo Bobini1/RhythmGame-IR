@@ -5,7 +5,8 @@ import {
 	doublePrecision,
 	timestamp,
 	jsonb,
-	bigint
+	bigint,
+	boolean
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
 import { charts } from './charts';
@@ -54,6 +55,8 @@ export const scores = pgTable('scores', {
 	noteOrderAlgorithmP2: integer('note_order_algorithm_p2').notNull(),
 	dpOptions: integer('dp_options').notNull(),
 	keymode: integer('keymode').notNull(),
+	/** Null until the first PMS upload attempt. False is Keyboard, true is Controller. */
+	tachiPmsController: boolean('tachi_pms_controller'),
 	gameVersion: bigint('game_version', { mode: 'number' }).notNull(),
 	/** Duration in nanoseconds */
 	length: bigint('length', { mode: 'number' }).notNull(),

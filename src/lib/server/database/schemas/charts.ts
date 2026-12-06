@@ -26,7 +26,7 @@ export const charts = pgTable('charts', {
 	total: doublePrecision('total').notNull().default(160),
 	playLevel: integer('play_level').notNull(),
 	difficulty: integer('difficulty').notNull(),
-	/** 5 | 7 | 10 | 14 */
+	/** 5 | 7 | 9 | 10 | 14 */
 	keymode: integer('keymode').notNull(),
 	normalNoteCount: integer('normal_note_count').notNull(),
 	scratchCount: integer('scratch_count').notNull(),

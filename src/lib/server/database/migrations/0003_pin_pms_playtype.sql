@@ -1,0 +1,1 @@
+ALTER TABLE "scores" ADD COLUMN "tachi_pms_controller" boolean;

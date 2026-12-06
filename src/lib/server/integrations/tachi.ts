@@ -1,6 +1,7 @@
 import type { HitEvent } from '$lib/models/scores';
 import { PUBLIC_BOKUTACHI_API } from '$env/static/public';
 import type { ApiScore } from '../api/scores.queries';
+import { pinPmsPlaytypes } from './pms-playtype';
 
 export interface TachiJudgements {
 	pgreat: number;
@@ -38,7 +39,7 @@ export type TachiScore = {
 	matchType: string; // e.g. 'bmsChartHash' or 'tachiSongID'
 	identifier: string; // the matching value for matchType
 	timeAchieved: number; // epoch ms
-	judgements: TachiJudgements;
+	judgements: TachiJudgements | (Omit<TachiJudgements, 'pgreat'> & { cool: number });
 	optional: TachiScoreOptional;
 	scoreMeta: Record<string, unknown>;
 };
@@ -140,7 +141,12 @@ function convertJudgements(judgementCounts: number[]): TachiJudgements {
 	};
 }
 
-function convertRandom(noteOrderAlgorithm: number) {
+function convertRandom(noteOrderAlgorithm: number, pms = false) {
+	// PMS has no scratch, so the Plus and EX variants use the same nine buttons.
+	if (pms) {
+		if ([5, 8, 10].includes(noteOrderAlgorithm)) return 'RANDOM';
+		if (noteOrderAlgorithm === 6) return 'S-RANDOM';
+	}
 	switch (noteOrderAlgorithm) {
 		case 0:
 			return 'NONRAN';
@@ -180,7 +186,9 @@ export function prepareTachiScore(score: ApiScore): TachiScore {
 	const earlyLate = deriveEarlyLateJudgementsFromReplay(score.replayData);
 
 	const judgements = convertJudgements(score.judgementCounts);
-	const random = convertRandom(score.noteOrderAlgorithm);
+	const pms = score.keymode === 9;
+	const { pgreat, ...otherJudgements } = judgements;
+	const random = convertRandom(score.noteOrderAlgorithm, pms);
 	const randomMeta =
 		score.keymode === 10 || score.keymode === 14
 			? [random, convertRandom(score.noteOrderAlgorithmP2)]
@@ -193,7 +201,7 @@ export function prepareTachiScore(score: ApiScore): TachiScore {
 		matchType: 'bmsChartHash',
 		identifier: score.md5.toLowerCase(),
 		timeAchieved: score.unixTimestamp * 1000,
-		judgements,
+		judgements: pms ? { cool: pgreat, ...otherJudgements } : judgements,
 		optional: {
 			...fastSlow,
 			...earlyLate,
@@ -219,12 +227,12 @@ interface TachiImport {
 async function uploadScoresToTachiForKeymode(
 	scores: TachiScore[],
 	token: string,
-	keymode: '7K' | '14K'
+	playtype: '7K' | '14K' | 'Keyboard' | 'Controller'
 ) {
 	const payload: TachiImport = {
 		meta: {
-			game: 'bms',
-			playtype: keymode,
+			game: playtype === 'Keyboard' || playtype === 'Controller' ? 'pms' : 'bms',
+			playtype,
 			service: 'RhythmGame'
 		},
 		scores
@@ -285,13 +293,23 @@ function isTachiResponse(value: unknown): value is TachiResponse {
 	);
 }
 
-export async function uploadScoresToTachi(scores: ApiScore[], token: string) {
+export async function uploadScoresToTachi(
+	scores: ApiScore[],
+	token: string,
+	pmsController = false
+) {
 	const k7: TachiScore[] = [];
 	const k14: TachiScore[] = [];
+	const pms = new Map<string, TachiScore>();
+	const keyboard: TachiScore[] = [];
+	const controller: TachiScore[] = [];
 	let success = true;
 	for (const score of scores) {
 		try {
 			switch (score.keymode) {
+				case 9:
+					pms.set(score.guid, prepareTachiScore(score));
+					break;
 				case 5:
 				case 7:
 					k7.push(prepareTachiScore(score));
@@ -308,17 +326,32 @@ export async function uploadScoresToTachi(scores: ApiScore[], token: string) {
 			success = false;
 		}
 	}
-	if (k7.length > 0) {
-		const res = await uploadScoresToTachiForKeymode(k7, token, '7K');
-		if (!res.success) {
-			console.error('[uploadScoresToTachi] 7K upload failed', res);
+	if (pms.size) {
+		try {
+			const choices = await pinPmsPlaytypes(scores[0].userId, [...pms.keys()], pmsController);
+			for (const [guid, entry] of pms) {
+				const useController = choices.get(guid);
+				if (useController === undefined) {
+					success = false;
+					continue;
+				}
+				(useController ? controller : keyboard).push(entry);
+			}
+		} catch (err) {
+			console.error('[uploadScoresToTachi] Could not determine PMS playtypes', err);
 			success = false;
 		}
 	}
-	if (k14.length > 0) {
-		const res = await uploadScoresToTachiForKeymode(k14, token, '14K');
+	for (const [playtype, batch] of [
+		['7K', k7],
+		['14K', k14],
+		['Keyboard', keyboard],
+		['Controller', controller]
+	] as const) {
+		if (!batch.length) continue;
+		const res = await uploadScoresToTachiForKeymode(batch, token, playtype);
 		if (!res.success) {
-			console.error('[uploadScoresToTachi] 14K upload failed', res);
+			console.error('[uploadScoresToTachi] Upload failed', playtype, res);
 			success = false;
 		}
 	}

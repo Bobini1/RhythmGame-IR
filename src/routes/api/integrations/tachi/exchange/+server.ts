@@ -34,6 +34,8 @@ export const POST: RequestHandler = async (event) => {
 		}
 
 		const data = (await tokenRes.json()).body;
+		// This preference belongs to the local integration, not the OAuth response.
+		delete data.pmsController;
 
 		// Upsert into integrations table: if an integration for this user+provider exists, update it, otherwise insert.
 		const existing = await db
@@ -48,6 +50,9 @@ export const POST: RequestHandler = async (event) => {
 			.limit(1);
 
 		if (existing.length > 0) {
+			if (existing[0].data.userID === data.userID) {
+				data.pmsController = existing[0].data.pmsController ?? false;
+			}
 			await db
 				.update(integrations)
 				.set({ data, updatedAt: new Date() })

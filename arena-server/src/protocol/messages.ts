@@ -258,7 +258,7 @@ export const selectionSnapshotSchema = z
 		title: metadataTextSchema,
 		subtitle: metadataTextSchema,
 		artist: metadataTextSchema,
-		keyMode: z.union([z.literal(5), z.literal(7), z.literal(10), z.literal(14)]),
+		keyMode: z.union([z.literal(5), z.literal(7), z.literal(9), z.literal(10), z.literal(14)]),
 		randomSequence: z.array(positiveGenerationSchema).max(MAX_RANDOM_SEQUENCE),
 		noteOrderP1: noteOrderSchema,
 		noteOrderP2: noteOrderSchema,

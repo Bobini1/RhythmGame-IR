@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { Keymode } from '$lib/models/scores';
+
+const keymodeSchema = z.enum(Keymode);
 
 // ---------------------------------------------------------------------------
 // Primitive helpers
@@ -82,7 +85,7 @@ export const chartSubmissionSchema = z.object({
 		},
 		z.array(z.bigint())
 	),
-	keymode: z.union([z.literal(5), z.literal(7), z.literal(10), z.literal(14)]),
+	keymode: keymodeSchema,
 	initialBpm: z.number(),
 	maxBpm: z.number(),
 	minBpm: z.number(),
@@ -190,7 +193,7 @@ export const scoreSubmissionSchema = z.object({
 	noteOrderAlgorithm: z.int().min(0),
 	noteOrderAlgorithmP2: z.int().min(0),
 	dpOptions: z.int().min(0),
-	keymode: z.union([z.literal(5), z.literal(7), z.literal(10), z.literal(14)]),
+	keymode: keymodeSchema,
 	gameVersion: z.int(),
 	replayData: z.array(hitEventSchema),
 	gaugeHistory: z.array(gaugeGroupSchema)
@@ -209,6 +212,15 @@ export const scoreSubmissionPayloadSchema = z
 		message: 'chartData.sha256 must match scoreData.sha256',
 		path: ['scoreData', 'sha256']
 	})
+	// Battle can change a BMS score's keymode, but PMS is always single play.
+	.refine(
+		({ chartData, scoreData }) =>
+			(chartData.keymode === Keymode.K9) === (scoreData.keymode === Keymode.K9),
+		{
+			message: 'PMS requires 9K for both chart and score',
+			path: ['scoreData', 'keymode']
+		}
+	)
 	.refine((data) => data.chartData.md5 === data.scoreData.md5, {
 		message: 'chartData.md5 must match scoreData.md5',
 		path: ['scoreData', 'md5']

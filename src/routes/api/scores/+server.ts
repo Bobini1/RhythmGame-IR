@@ -127,11 +127,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	// The ranking transaction has committed. Optional forwarding must never
 	// report that successful submission as a failure (or a duplicate).
-	const tachiToken = locals.tachi?.token;
-	if (tachiToken) {
+	const tachi = locals.tachi;
+	if (tachi?.token) {
 		try {
 			const score = await getScoreById(parsed.data.scoreData.guid);
-			if (!score || !(await uploadScoresToTachi([score], tachiToken))) {
+			if (!score || !(await uploadScoresToTachi([score], tachi.token, tachi.pmsController))) {
 				console.warn(
 					'[POST /api/scores] Saved score but Bokutachi forwarding did not complete',
 					parsed.data.scoreData.guid

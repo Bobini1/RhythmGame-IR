@@ -5,6 +5,7 @@
 export enum Keymode {
 	K5 = 5,
 	K7 = 7,
+	K9 = 9,
 	K10 = 10,
 	K14 = 14
 }
@@ -164,7 +165,7 @@ export interface ScoreSubmission {
 	noteOrderAlgorithmP2: number;
 	/** Integer flags of DpOptions */
 	dpOptions: number;
-	keymode: number;
+	keymode: Keymode;
 	/** uint64, let's hope it doesn't overflow safe int */
 	gameVersion: number;
 }

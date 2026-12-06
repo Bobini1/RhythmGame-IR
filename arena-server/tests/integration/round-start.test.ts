@@ -164,7 +164,7 @@ function selection() {
 }
 
 describe('Arena round application integration', () => {
-	test('drives two participants and one waiting join through the exact scheduled start', async () => {
+	test.each([7, 9] as const)('%iK scheduled start, results and resume', async (keyMode) => {
 		const application = createApplication();
 		await authenticate(application, 'alice');
 		await authenticate(application, 'bob');
@@ -218,7 +218,7 @@ describe('Arena round application integration', () => {
 					connectionGeneration: aliceRoom.self.connectionGeneration,
 					availabilityRevision,
 					inventoryRevision: 1,
-					selection: selection()
+					selection: { ...selection(), keyMode }
 				}
 			},
 			NOW + 4
@@ -253,6 +253,7 @@ describe('Arena round application integration', () => {
 		);
 		if (roundStarted?.type !== 'round_loading_started') throw new Error('round missing');
 		const round = roundStarted.data.round;
+		expect(round.selection.keyMode).toBe(keyMode);
 
 		await authenticate(application, 'carol');
 		const waitingJoin = await application.receive(

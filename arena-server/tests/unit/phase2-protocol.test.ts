@@ -289,6 +289,32 @@ describe('Arena Phase 2 client text contract', () => {
 	});
 });
 
+test('preserves PMS selections in both directions and rejects unknown key modes', () => {
+	const pms = { ...selection, keyMode: 9, dpMode: 'off' } as const;
+	const command: ClientMessage = {
+		type: 'selection_set',
+		requestId: 'select-pms',
+		data: { ...binding, availabilityRevision: 5, inventoryRevision: 6, selection: pms }
+	};
+	expect(decode(command)).toEqual(command);
+	const changed = {
+		type: 'selection_changed',
+		data: {
+			roomId: binding.roomId,
+			roomGeneration: binding.roomGeneration,
+			selectionRevision: 4,
+			availabilityRevision: 5,
+			selection: pms,
+			selectedByMemberId: 'member-1'
+		}
+	} as const;
+	expect(JSON.parse(encodeServerMessage(changed))).toEqual(changed);
+	expectMalformed({
+		...command,
+		data: { ...command.data, selection: { ...pms, keyMode: 8 } }
+	});
+});
+
 describe('Arena Phase 2 server text contract', () => {
 	const messages: readonly ServerMessage[] = [
 		{

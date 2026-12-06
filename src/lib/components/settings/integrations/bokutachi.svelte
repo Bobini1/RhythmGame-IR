@@ -7,18 +7,39 @@
 	import { toast } from 'svelte-sonner';
 	import type { RemoteForm } from '@sveltejs/kit';
 	import { Button } from '$lib/components/ui/button';
+	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { ExternalLink } from '@lucide/svelte';
 
 	interface Props {
 		id?: number;
 		user?: string;
+		pmsController: boolean;
+		onPmsChange: (enabled: boolean) => Promise<unknown>;
 		onDisconnect: () => void;
 		onConnect: () => void;
 		manageHref: string;
 		syncForm: RemoteForm<void, { synced: boolean, result: boolean } | undefined>;
 	}
 
-	let { id, user, onDisconnect, onConnect, manageHref, syncForm }: Props = $props();
+	let {
+		id, user, onDisconnect, onConnect, manageHref, syncForm, pmsController, onPmsChange
+	}: Props = $props();
+	let controller = $derived(pmsController);
+	let saving = $state(false);
+
+	async function changePmsController(enabled: boolean) {
+		const previous = controller;
+		controller = enabled;
+		saving = true;
+		try {
+			await onPmsChange(enabled);
+		} catch {
+			controller = previous;
+			toast.error('Could not save the PMS upload setting.');
+		} finally {
+			saving = false;
+		}
+	}
 
 	// track whether the latest form result has been handled (to avoid duplicate toasts)
 	let handled = $state(false);
@@ -92,7 +113,7 @@ $effect(() => {
 								type="submit"
 								size="sm"
 								variant={syncVariant}
-								disabled={!!syncForm.pending}
+								disabled={saving || !!syncForm.pending}
 								aria-label={$t('integrations.bokutachi.syncing')}
 							>
 								{#if syncForm.pending}
@@ -123,6 +144,7 @@ $effect(() => {
 								size="sm"
 								variant="destructive"
 								onclick={onDisconnect}
+								disabled={saving}
 								aria-label={$t('integrations.bokutachi.disconnect_label')}
 							>
 								{$t('integrations.bokutachi.disconnect')}
@@ -141,6 +163,17 @@ $effect(() => {
 				</div>
 
 			</div>
+			{#if id}
+				<div class="mt-4 flex items-center gap-2 text-sm">
+					<Checkbox
+						id="pms-controller"
+						checked={controller}
+						onCheckedChange={changePmsController}
+						disabled={saving || !!syncForm.pending}
+					/>
+					<label for="pms-controller">Use Controller for new PMS uploads (Keyboard by default)</label>
+				</div>
+			{/if}
 		</div>
 	</CardHeader>
 </CardRoot>

@@ -66,7 +66,23 @@
 		});
 	}
 
-	function rankLabel(rank: number) {
+	function rankLabel(rank: number, keymode: number) {
+		if (keymode === 9) {
+			switch (rank) {
+				case 33:
+					return 'Very Hard';
+				case 50:
+					return 'Hard';
+				case 70:
+					return 'Normal';
+				case 100:
+					return 'Easy';
+				case 133:
+					return 'Very Easy';
+				default:
+					return String(rank);
+			}
+		}
 		if (rank < 25) {
 			return 'Over Hard';
 		} else if (rank === 25) {
@@ -146,7 +162,7 @@
 				</div>
 				<div class="flex flex-col">
 					<dt class="text-muted-foreground">{$t('charts.info.rank')}</dt>
-					<dd class="font-medium">{rankLabel(chart.rank)}</dd>
+					<dd class="font-medium">{rankLabel(chart.rank, chart.keymode)}</dd>
 				</div>
 				<div class="flex flex-col">
 					<dt class="text-muted-foreground">{$t('charts.info.bpm')}</dt>
