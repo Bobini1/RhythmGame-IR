@@ -1,5 +1,8 @@
 {
 	"bokutachi": {
+		"pms_controller": "Submit PMS scores to the Controller leaderboard",
+		"pms_controller_hint": "Leave this unchecked to use the Keyboard leaderboard. Syncing again won’t move previous scores between leaderboards.",
+		"pms_save_failed": "Could not save the PMS upload setting.",
 		"manage": "Manage",
 		"manage_label": "Manage your Bokutachi account",
 		"sync": "Upload scores",

@@ -1,5 +1,8 @@
 {
 	"bokutachi": {
+		"pms_controller": "Przesyłaj wyniki PMS do rankingu kontrolerowego",
+		"pms_controller_hint": "Gdy opcja jest wyłączona, wyniki trafiają do rankingu klawiaturowego. Ponowna synchronizacja nie zmienia kategorii wcześniej przesłanych wyników.",
+		"pms_save_failed": "Nie udało się zapisać ustawienia przesyłania wyników PMS.",
 		"manage": "Zarządzaj",
 		"manage_label": "Zarządzaj swoim kontem Bokutachi",
 		"sync": "Prześlij wyniki",

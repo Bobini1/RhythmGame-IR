@@ -35,7 +35,7 @@
 			await onPmsChange(enabled);
 		} catch {
 			controller = previous;
-			toast.error('Could not save the PMS upload setting.');
+			toast.error($t('integrations.bokutachi.pms_save_failed'));
 		} finally {
 			saving = false;
 		}
@@ -164,14 +164,23 @@ $effect(() => {
 
 			</div>
 			{#if id}
-				<div class="mt-4 flex items-center gap-2 text-sm">
+				<div class="mt-4 flex items-start gap-2 text-sm">
 					<Checkbox
 						id="pms-controller"
+						class="mt-0.5"
+						aria-describedby="pms-controller-hint"
 						checked={controller}
 						onCheckedChange={changePmsController}
 						disabled={saving || !!syncForm.pending}
 					/>
-					<label for="pms-controller">Use Controller for new PMS uploads (Keyboard by default)</label>
+					<div>
+						<label for="pms-controller" class="font-medium">
+							{$t('integrations.bokutachi.pms_controller')}
+						</label>
+						<p id="pms-controller-hint" class="text-muted-foreground mt-1">
+							{$t('integrations.bokutachi.pms_controller_hint')}
+						</p>
+					</div>
 				</div>
 			{/if}
 		</div>
