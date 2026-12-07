@@ -67,33 +67,19 @@
 	}
 
 	function rankLabel(rank: number, keymode: number) {
-		if (keymode === 9) {
-			switch (rank) {
-				case 33:
-					return 'Very Hard';
-				case 50:
-					return 'Hard';
-				case 70:
-					return 'Normal';
-				case 100:
-					return 'Easy';
-				case 133:
-					return 'Very Easy';
-				default:
-					return String(rank);
-			}
-		}
-		if (rank < 25) {
+		const veryHard = keymode === 9 ? 33 : 25;
+		const normal = keymode === 9 ? 70 : 75;
+		if (rank < veryHard) {
 			return 'Over Hard';
-		} else if (rank === 25) {
+		} else if (rank === veryHard) {
 			return 'Very Hard';
 		} else if (rank < 50) {
 			return 'More Hard';
 		} else if (rank === 50) {
 			return 'Hard';
-		} else if (rank < 75) {
+		} else if (rank < normal) {
 			return 'Little Hard';
-		} else if (rank === 75) {
+		} else if (rank === normal) {
 			return 'Normal';
 		} else if (rank < 100) {
 			return 'Little Easy';
