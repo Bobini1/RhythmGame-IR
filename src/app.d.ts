@@ -19,7 +19,6 @@ declare global {
 			 * This may contain provider-specific data and should not be sent to the
 			 * client unfiltered (tokens/secrets must be removed in server loads).
 			 */
-			// {"_id": "69bd4dd46baee180ad3d3725", "token": "faa3632f64dd234e6df5e007d06d899ebcda5b00", "userID": 51, "identifier": "RhythmGame-local Token", "permissions": {"submit_score": true}, "fromAPIClient": "CI00fb4334daec063326570981c4e6e1a504887012"}
 			tachi: TachiUser | null;
 		}
 		// interface PageData {}
